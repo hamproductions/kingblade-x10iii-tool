@@ -25,7 +25,7 @@ export function CreatePresetDialog(
       <Dialog.Root {...props}>
         <Dialog.Backdrop />
         <Dialog.Positioner>
-          <Dialog.Content>
+          <Dialog.Content w="sm" minW="0" maxW="calc(100vw - 2rem)">
             <Stack gap="8" p="6">
               <Stack gap="1">
                 <Dialog.Title>{t(`create_preset_dialog.title`)}</Dialog.Title>
@@ -34,11 +34,11 @@ export function CreatePresetDialog(
               </Stack>
               <HStack gap="3" width="full" direction="row">
                 <Dialog.CloseTrigger asChild>
-                  <Button variant="outline" width="full">
+                  <Button variant="outline" flex="1" minW="0">
                     {t('dialog.close')}
                   </Button>
                 </Dialog.CloseTrigger>
-                <Button onClick={handleCreatePreset} width="full">
+                <Button onClick={handleCreatePreset} flex="1" minW="0">
                   {t('create_preset_dialog.save')}
                 </Button>
               </HStack>

@@ -39,11 +39,18 @@ void i18n
 // learn more: https://github.com/i18next/i18next-browser-languageDetector
 const detector = new LanguageDetector();
 
+/** Only a language the visitor picks is saved, because the other apps on this address read the same entry. */
 export const startLanguageDetection = () => {
   const saveLanguage = (language: string) => detector.cacheUserLanguage(language);
-  i18n.on('languageChanged', saveLanguage);
-  void i18n.changeLanguage([detector.detect()].flat()[0] ?? 'en');
-  return () => i18n.off('languageChanged', saveLanguage);
+  const detected = [detector.detect()].flat()[0]?.split('-')[0] ?? 'en';
+  let isActive = true;
+  void i18n.changeLanguage(detected in resources ? detected : 'en').then(() => {
+    if (isActive) i18n.on('languageChanged', saveLanguage);
+  });
+  return () => {
+    isActive = false;
+    i18n.off('languageChanged', saveLanguage);
+  };
 };
 
 // eslint-disable-next-line @typescript-eslint/no-redundant-type-constituents

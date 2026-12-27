@@ -115,6 +115,7 @@ export function Page() {
   const handleCreatePreset = (name: string) => {
     if (!name || !colors || colors.length < 1) return;
     setPresets([...presets, { name, colors }]);
+    setShowCreatePreset(false);
   };
 
   return (
