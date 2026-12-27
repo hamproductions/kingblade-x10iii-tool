@@ -28,6 +28,7 @@ import { colorsToHex } from '~/utils/colors';
 import type { Preset } from '~/types/preset';
 import { Select } from '~/components/ui/select';
 import { QRViewerDialog } from '~/components/dialog/QRViewerDialog';
+import { AccountButton } from '~/personal/AccountButton';
 import { CreatePresetDialog } from '~/components/dialog/SavePresetDialog';
 
 const AudioCodePlayer = clientOnly(() =>
@@ -185,6 +186,7 @@ export function Page() {
               <FaQrcode />
               {t('show_qr_code')}
             </Button>
+            <AccountButton />
           </HStack>
 
           <AudioCodePlayer colors={colors ?? []} />

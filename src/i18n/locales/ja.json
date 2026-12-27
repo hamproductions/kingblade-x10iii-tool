@@ -40,6 +40,7 @@
   "load_preset": "リストを適用",
   "delete_preset": "リストを削除",
   "show_qr_code": "QRコードを表示",
+  "sync_account": "アカウントと同期",
   "select_preset": "リストを選択",
   "select_a_preset": "リストを選択していください",
   "default": "初期リスト",
