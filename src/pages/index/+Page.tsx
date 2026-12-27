@@ -159,7 +159,7 @@ export function Page() {
                 </Select.Content>
               </Select.Positioner>
             </Select.Root>
-            <HStack>
+            <HStack justifyContent="center" flexWrap="wrap">
               <Button disabled={currentPresetIdx === undefined} onClick={() => handleLoadPreset()}>
                 {t('load_preset')}
               </Button>
@@ -177,7 +177,7 @@ export function Page() {
             </HStack>
           </HStack>
 
-          <HStack>
+          <HStack justifyContent="center" flexWrap="wrap">
             <Button onClick={() => setShowQRScanner(true)}>
               <FaCamera />
               {t('scan_qr_code')}
