@@ -41,12 +41,27 @@ const byKnown = (known: Preset[], presets: Preset[]): Keyed => {
   );
 };
 
+/** When both devices changed the same preset, the other device's keeps its place and this one's is added. */
+const keepBothChanges = (before: Keyed, mine: Keyed, theirs: Keyed): Keyed =>
+  Object.fromEntries(
+    Object.entries(mine).map(([key, preset]) => {
+      const [known, other] = [before[key], theirs[key]];
+      const isChangedTwice =
+        known &&
+        other &&
+        [known, other].every((one) => !isSame(one, preset)) &&
+        !isSame(known, other);
+      return [isChangedTwice ? `${key} here` : key, preset];
+    })
+  );
+
 const joinPresets = (base: Json, mine: Json, theirs: Json) => {
   const known = (base ?? []) as Preset[];
+  const [before, there] = [byKnown(known, known), byKnown(known, theirs as Preset[])];
   const joined = merge(
-    base === undefined ? undefined : byKnown(known, known),
-    byKnown(known, mine as Preset[]),
-    byKnown(known, theirs as Preset[]),
+    base === undefined ? undefined : before,
+    keepBothChanges(before, byKnown(known, mine as Preset[]), there),
+    there,
     base === undefined ? 'theirs' : 'mine',
     (path) => (path.length === 1 ? whole : undefined)
   );
