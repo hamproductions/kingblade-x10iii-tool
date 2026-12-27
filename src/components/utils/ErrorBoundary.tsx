@@ -9,6 +9,9 @@ import { Link } from '../ui/styled/link';
 import { Text } from '../ui/styled/text';
 import { Center, Stack, Wrap } from 'styled-system/jsx';
 
+/** Every app on hamproductions.github.io shares one localStorage, so clear() would empty them all. */
+const OWN_KEYS = ['presets', 'current-preset'];
+
 class ErrorBoundaryInner extends React.Component<
   WithTranslation & { children: React.ReactNode },
   { error?: Error; info?: ErrorInfo }
@@ -65,7 +68,7 @@ class ErrorBoundaryInner extends React.Component<
               <Button
                 variant="subtle"
                 onClick={() => {
-                  localStorage.clear();
+                  OWN_KEYS.forEach((key) => localStorage.removeItem(key));
                   window.location.reload();
                 }}
               >
