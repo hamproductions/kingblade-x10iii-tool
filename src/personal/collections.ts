@@ -1,44 +1,79 @@
-import { merge, type Json } from '~/lib/personal-sync';
+import { hashOf, merge, type Json } from '~/lib/personal-sync';
 import { localStorageCollection } from '~/lib/personal-sync/browser';
 import { whole } from '~/lib/personal-sync/stored';
 import type { Preset } from '~/types/preset';
 
 const KEYS = ['presets', 'current-preset'];
 
-/** Presets have no id and may share a name, so the second one of a name is a preset of its own. */
-const byName = (presets: Preset[]) => {
-  const seen = new Map<string, number>();
+type Keyed = Record<string, Preset>;
+
+const isSame = (left: Preset, right: Preset) =>
+  left.name === right.name && hashOf(left.colors) === hashOf(right.colors);
+
+/**
+ * Presets have no id and may share a name. What both devices knew is found by name and colours, then a
+ * changed preset by its name. The rest is new, so another device's preset of the same name stays one of its own.
+ */
+const byKnown = (known: Preset[], presets: Preset[]): Keyed => {
+  const free = new Set(known.keys());
+  const places = new Array<string | undefined>(presets.length).fill(undefined);
+  const match = (isIt: (left: Preset, right: Preset) => boolean) =>
+    presets.forEach((preset, index) => {
+      if (places[index]) return;
+      const place = [...free].find((at) => isIt(known[at], preset));
+      if (place === undefined) return;
+      free.delete(place);
+      places[index] = `known ${place}`;
+    });
+  match(isSame);
+  match((left, right) => left.name === right.name);
+
+  const added = new Map<string, number>();
   return Object.fromEntries(
-    presets.map((preset) => {
-      const count = (seen.get(preset.name) ?? 0) + 1;
-      seen.set(preset.name, count);
-      return [`${preset.name}\n${count}`, preset];
+    presets.map((preset, index) => {
+      const place = places[index];
+      if (place) return [place, preset];
+      const key = `new ${preset.name}\n${hashOf(preset.colors)}`;
+      const count = (added.get(key) ?? 0) + 1;
+      added.set(key, count);
+      return [`${key}\n${count}`, preset];
     })
   );
 };
 
 const joinPresets = (base: Json, mine: Json, theirs: Json) => {
-  const before = base === undefined ? undefined : byName(base as Preset[]);
+  const known = (base ?? []) as Preset[];
   const joined = merge(
-    before,
-    byName(mine as Preset[]),
-    byName(theirs as Preset[]),
-    before ? 'mine' : 'theirs',
+    base === undefined ? undefined : byKnown(known, known),
+    byKnown(known, mine as Preset[]),
+    byKnown(known, theirs as Preset[]),
+    base === undefined ? 'theirs' : 'mine',
     (path) => (path.length === 1 ? whole : undefined)
   );
-  return Object.values(joined.value as Record<string, Preset>);
+  return Object.values(joined.value as Keyed);
 };
 
+const colours = localStorageCollection({
+  mark: 'king-blade-colours',
+  includes: (key) => KEYS.includes(key),
+  titles: { presets: 'Presets', 'current-preset': 'Current colours' },
+  rules: {
+    presets: (path) => (path.length === 0 ? joinPresets : undefined),
+    'current-preset': (path) => (path.length === 0 ? whole : undefined)
+  }
+});
+
+/** The clear button of the version before the sync removes both entries and leaves the mark. */
+const isCleared = () => KEYS.every((key) => localStorage.getItem(key) === null);
+
 export const collections = {
-  colours: localStorageCollection({
-    mark: 'king-blade-colours',
-    includes: (key) => KEYS.includes(key),
-    titles: { presets: 'Presets', 'current-preset': 'Current colours' },
-    rules: {
-      presets: (path) => (path.length === 0 ? joinPresets : undefined),
-      'current-preset': (path) => (path.length === 0 ? whole : undefined)
+  colours: {
+    ...colours,
+    unreported: colours.unreported && {
+      ...colours.unreported,
+      check: () => !isCleared() && colours.unreported!.check()
     }
-  })
+  }
 };
 
 /** The other apps on hamproductions.github.io keep their data in the same localStorage. */

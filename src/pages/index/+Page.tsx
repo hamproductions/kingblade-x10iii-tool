@@ -109,7 +109,7 @@ export function Page() {
   const presetItems = createListCollection({
     items: presets,
     itemToString: (item) => item.name,
-    itemToValue: (item) => presets.findIndex((i) => i.name === item.name).toString()
+    itemToValue: (item) => presets.indexOf(item).toString()
   });
 
   const handleCreatePreset = (name: string) => {
