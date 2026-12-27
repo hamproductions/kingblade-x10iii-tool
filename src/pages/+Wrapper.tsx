@@ -1,13 +1,15 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import { HelmetProvider } from 'react-helmet-async';
+import { startLanguageDetection } from '../i18n';
 import ErrorBoundary from '~/components/utils/ErrorBoundary';
 import { ColorModeProvider } from '~/context/ColorModeContext';
 import { ToasterProvider } from '~/context/ToasterContext';
 
-import '../i18n';
 import '../index.css';
 
 export function Wrapper({ children }: { children: React.ReactNode }) {
+  useEffect(startLanguageDetection, []);
+
   return (
     <HelmetProvider>
       <ErrorBoundary>

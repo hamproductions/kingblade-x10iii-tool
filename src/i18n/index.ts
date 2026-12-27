@@ -21,15 +21,12 @@ void i18n
   // load translation using http -> see /public/locales (i.e. https://github.com/i18next/react-i18next/tree/master/example/react/public/locales)
   // learn more: https://github.com/i18next/i18next-http-backend
   // want your translations to be loaded from a professional CDN? => https://github.com/locize/react-tutorial#step-2---use-the-locize-cdn
-  // detect user language
-  // learn more: https://github.com/i18next/i18next-browser-languageDetector
-  .use(LanguageDetector)
   // pass the i18n instance to react-i18next.
   .use(initReactI18next)
   // init i18next
   // for all options read: https://www.i18next.com/overview/configuration-options
   .init({
-    lng: undefined,
+    lng: 'en',
     fallbackLng: 'en',
     debug: import.meta.env.MODE === 'development',
     resources,
@@ -37,6 +34,17 @@ void i18n
       escapeValue: false // not needed for react as it escapes by default
     }
   });
+
+// detect user language
+// learn more: https://github.com/i18next/i18next-browser-languageDetector
+const detector = new LanguageDetector();
+
+export const startLanguageDetection = () => {
+  const saveLanguage = (language: string) => detector.cacheUserLanguage(language);
+  i18n.on('languageChanged', saveLanguage);
+  void i18n.changeLanguage([detector.detect()].flat()[0] ?? 'en');
+  return () => i18n.off('languageChanged', saveLanguage);
+};
 
 // eslint-disable-next-line @typescript-eslint/no-redundant-type-constituents
 export type Locale = 'en' | 'ja' | string;

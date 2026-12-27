@@ -57,7 +57,8 @@ export function Page() {
   const DEFAULT_PRESET = { name: t('default'), colors: DEFAULT_COLORS };
 
   const [currentPresetIdx, setCurrentPresetIdx] = useState<number>();
-  const [presets, setPresets] = useLocalStorage<Preset[]>('presets', [DEFAULT_PRESET]);
+  const [savedPresets, setPresets] = useLocalStorage<Preset[]>('presets', null);
+  const presets = savedPresets ?? [DEFAULT_PRESET];
   const [showQRScanner, setShowQRScanner] = useState(false);
   const [showQRCode, setShowQRCode] = useState(false);
   const [showCreatePreset, setShowCreatePreset] = useState(false);
@@ -79,42 +80,40 @@ export function Page() {
   };
 
   const handleSavePreset = () => {
-    if (currentPresetIdx === undefined || !presets?.[currentPresetIdx]) {
+    if (currentPresetIdx === undefined || !presets[currentPresetIdx]) {
       setShowCreatePreset(true);
       return;
     }
     const currentPreset = presets[currentPresetIdx];
     if (!colors) return;
-    setPresets((p) => {
-      return p?.map((d, idx) =>
-        idx === currentPresetIdx ? { name: currentPreset.name, colors } : d
-      );
-    });
+    setPresets(
+      presets.map((d, idx) => (idx === currentPresetIdx ? { name: currentPreset.name, colors } : d))
+    );
   };
 
   const handleDeletePreset = () => {
     if (currentPresetIdx === undefined) return;
 
-    setPresets((p) => p?.filter((_, idx) => idx !== currentPresetIdx));
+    setPresets(presets.filter((_, idx) => idx !== currentPresetIdx));
     setCurrentPresetIdx(undefined);
   };
 
   const handleLoadPreset = () => {
     if (currentPresetIdx === undefined) return;
-    const preset = presets?.[currentPresetIdx];
+    const preset = presets[currentPresetIdx];
     if (!preset) return;
     setColors(preset.colors);
   };
 
   const presetItems = createListCollection({
-    items: presets ?? [],
+    items: presets,
     itemToString: (item) => item.name,
-    itemToValue: (item) => (presets ?? []).findIndex((i) => i.name === item.name).toString()
+    itemToValue: (item) => presets.findIndex((i) => i.name === item.name).toString()
   });
 
   const handleCreatePreset = (name: string) => {
     if (!name || !colors || colors.length < 1) return;
-    setPresets((p) => [...(p ?? []), { name, colors }]);
+    setPresets([...presets, { name, colors }]);
   };
 
   return (
@@ -147,7 +146,7 @@ export function Page() {
               <Select.Positioner>
                 <Select.Content>
                   <Select.ItemGroup>
-                    {(presets ?? []).map((item, idx) => (
+                    {presets.map((item, idx) => (
                       <Select.Item key={idx.toString()} item={item}>
                         <Select.ItemText>{item.name}</Select.ItemText>
                         <Select.ItemIndicator>
