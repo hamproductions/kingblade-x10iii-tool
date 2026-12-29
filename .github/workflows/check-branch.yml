@@ -21,7 +21,7 @@ jobs:
     name: listen ${{ matrix.version }}
     steps:
       - uses: actions/checkout@v4
-      - run: pip install -q playwright 'qrcode[pil]' && sudo apt-get install -y -q fonts-noto-cjk > /dev/null
+      - run: pip install -q playwright 'qrcode[pil]'
       - if: matrix.version == 'live'
         run: python .github/check/look.py https://hamproductions.github.io/kingblade-x10iii-tool/ /tmp/out new
       - if: matrix.version == 'new'
