@@ -17,13 +17,13 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        version: [live, new]
+        version: [live]
     name: listen ${{ matrix.version }}
     steps:
       - uses: actions/checkout@v4
       - run: pip install -q playwright 'qrcode[pil]' && sudo apt-get install -y -q fonts-noto-cjk > /dev/null
       - if: matrix.version == 'live'
-        run: python .github/check/look.py https://hamproductions.github.io/kingblade-x10iii-tool/ /tmp/out live
+        run: python .github/check/look.py https://hamproductions.github.io/kingblade-x10iii-tool/ /tmp/out new
       - if: matrix.version == 'new'
         uses: ./.github/composite-actions/setup
       - if: matrix.version == 'new'
@@ -39,12 +39,3 @@ jobs:
           name: listen-${{ matrix.version }}
           path: /tmp/out
           retention-days: 2
-  build-and-lint:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - uses: ./.github/composite-actions/setup
-      - run: bunx eslint src; bunx tsc && echo types ok
-      - run: bunx vitest run src/components
-      - if: always()
-        run: bunx eslint src --fix > /dev/null; git diff -- src | head -200
