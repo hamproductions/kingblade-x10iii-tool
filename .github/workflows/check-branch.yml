@@ -1,0 +1,50 @@
+name: Listen to a branch
+
+on:
+  push:
+    branches: [fix/send-the-colors-shown]
+
+permissions:
+  contents: read
+
+env:
+  DO_NOT_TRACK: '1'
+
+jobs:
+  listen:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    strategy:
+      fail-fast: false
+      matrix:
+        version: [live, new]
+    name: listen ${{ matrix.version }}
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install -q playwright 'qrcode[pil]' && sudo apt-get install -y -q fonts-noto-cjk > /dev/null
+      - if: matrix.version == 'live'
+        run: python .github/check/look.py https://hamproductions.github.io/kingblade-x10iii-tool/ /tmp/out live
+      - if: matrix.version == 'new'
+        uses: ./.github/composite-actions/setup
+      - if: matrix.version == 'new'
+        run: |
+          PUBLIC_ENV__BASE_URL=/kingblade-x10iii-tool bun run ci:build > /tmp/build.txt 2>&1 || { tail -40 /tmp/build.txt; exit 1; }
+          mkdir -p /tmp/site && cp -r dist/client /tmp/site/kingblade-x10iii-tool
+          (python -m http.server 4173 -d /tmp/site > /dev/null 2>&1 &)
+          sleep 1
+          python .github/check/look.py http://localhost:4173/kingblade-x10iii-tool/ /tmp/out new
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: listen-${{ matrix.version }}
+          path: /tmp/out
+          retention-days: 2
+  build-and-lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/composite-actions/setup
+      - run: bunx eslint src; bunx tsc && echo types ok
+      - run: bunx vitest run src/components
+      - if: always()
+        run: bunx eslint src --fix > /dev/null; git diff -- src | head -200
