@@ -18,8 +18,8 @@ export function QRScannerDialog(
         <Dialog.Content>
           <Stack gap="8" p="6">
             <Stack gap="1">
-              <Dialog.Title>{t(`qr_viewer.title`)}</Dialog.Title>
-              <Dialog.Description>{t(`qr_viewer.description`)}</Dialog.Description>
+              <Dialog.Title>{t(`scanner.title`)}</Dialog.Title>
+              <Dialog.Description>{t(`scanner.description`)}</Dialog.Description>
               <Box display="block">
                 {props.open && (
                   <Scanner
@@ -38,7 +38,7 @@ export function QRScannerDialog(
             <Stack gap="3" direction="row" width="full">
               <Dialog.CloseTrigger asChild>
                 <Button variant="outline" width="full">
-                  i{t('dialog.close')}
+                  {t('dialog.close')}
                 </Button>
               </Dialog.CloseTrigger>
             </Stack>

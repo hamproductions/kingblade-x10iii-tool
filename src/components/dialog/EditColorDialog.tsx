@@ -1,6 +1,6 @@
 import { FaXmark } from 'react-icons/fa6';
 import type { DialogRootProps } from '@ark-ui/react';
-import { debounce, padStart } from 'lodash-es';
+import { padStart } from 'lodash-es';
 import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Button } from '../ui/button';
@@ -11,7 +11,7 @@ import { Slider } from '../ui/slider';
 import { FormLabel } from '../ui/form-label';
 import { Box, HStack, Stack } from 'styled-system/jsx';
 import { colorsToHex, splitRGBW } from '~/utils/colors';
-import { generateAudioFile } from '~/utils/kbx3wave';
+import { playColors } from '~/utils/playColors';
 
 export function EditColorDialog(
   props: DialogRootProps & { color: string; onColorChange: (newColor: string) => void }
@@ -20,7 +20,6 @@ export function EditColorDialog(
 
   const { color, onColorChange, onOpenChange } = props;
   const [tmpColor, setTmpColor] = useState(color);
-  const [previewAudio, setPreviewAudio] = useState<string>();
   const { t } = useTranslation();
 
   useEffect(() => {
@@ -34,27 +33,10 @@ export function EditColorDialog(
     onOpenChange?.({ open: false });
   };
 
-  const createAudioFile = debounce(() => {
-    const buffer = new Blob([generateAudioFile([tmpColor], { preview: true })]);
-    setPreviewAudio(URL.createObjectURL(buffer));
-  }, 100);
-
-  useEffect(() => {
-    createAudioFile();
-
-    return () => {
-      if (!previewAudio) return;
-      URL.revokeObjectURL(previewAudio);
-    };
-  }, [tmpColor]);
-
   const playAudio = async () => {
     const player = playerRef.current;
     if (!player) return;
-    console.log('PLAY!');
-    player.currentTime = 0;
-    await player.play();
-    player.volume = 1;
+    await playColors(player, [tmpColor], { preview: true, volume: 1 });
   };
 
   const stopAudio = () => {
@@ -144,7 +126,7 @@ export function EditColorDialog(
                         { value: 255, label: '255' }
                       ]}
                       onValueChange={({ value }) => {
-                        onColorChange(
+                        setTmpColor(
                           tmpColor.slice(0, 4) +
                             padStart(Number(value[0]).toString(16), 2, '0') +
                             tmpColor.slice(6)
@@ -168,7 +150,7 @@ export function EditColorDialog(
                         { value: 255, label: '255' }
                       ]}
                       onValueChange={({ value }) => {
-                        onColorChange(
+                        setTmpColor(
                           tmpColor.slice(0, 6) +
                             padStart(Number(value[0]).toString(16), 2, '0') +
                             tmpColor.slice(8)
@@ -179,31 +161,26 @@ export function EditColorDialog(
                   </Stack>
                 </Stack>
               </Stack>
-              {previewAudio && (
-                <>
-                  <audio ref={playerRef}>
-                    <source src={previewAudio} type="audio/wav" />
-                    <track kind="captions" />
-                  </audio>
-                  <HStack>
-                    <Button
-                      onClick={() => {
-                        void playAudio();
-                      }}
-                    >
-                      {t('preview_color')}
-                    </Button>
-                    <Button
-                      variant="ghost"
-                      onClick={() => {
-                        stopAudio();
-                      }}
-                    >
-                      {t('stop')}
-                    </Button>
-                  </HStack>
-                </>
-              )}
+              <audio ref={playerRef}>
+                <track kind="captions" />
+              </audio>
+              <HStack>
+                <Button
+                  onClick={() => {
+                    void playAudio();
+                  }}
+                >
+                  {t('preview_color')}
+                </Button>
+                <Button
+                  variant="ghost"
+                  onClick={() => {
+                    stopAudio();
+                  }}
+                >
+                  {t('stop')}
+                </Button>
+              </HStack>
               <HStack gap="3" width="full" direction="row">
                 <Dialog.CloseTrigger asChild>
                   <Button variant="outline" width="full">

@@ -16,8 +16,8 @@ export function QRViewerDialog(props: DialogRootProps & { value: string }) {
         <Dialog.Content>
           <Stack gap="8" p="6">
             <Stack gap="1">
-              <Dialog.Title>{t(`scanner.title`)}</Dialog.Title>
-              <Dialog.Description>{t(`scanner.description`)}</Dialog.Description>
+              <Dialog.Title>{t(`qr_viewer.title`)}</Dialog.Title>
+              <Dialog.Description>{t(`qr_viewer.description`)}</Dialog.Description>
               <QrCode.Root value={value} bgColor="white">
                 <QrCode.Frame>
                   <QrCode.Pattern />

@@ -54,11 +54,14 @@ const DEFAULT_COLORS = [
 ];
 export function Page() {
   const { t } = useTranslation();
-  const [colors, setColors] = useLocalStorage<string[]>('current-preset', DEFAULT_COLORS);
+  const [colors, setColors, areColorsStored] = useLocalStorage<string[]>(
+    'current-preset',
+    DEFAULT_COLORS
+  );
   const DEFAULT_PRESET = { name: t('default'), colors: DEFAULT_COLORS };
 
   const [currentPresetIdx, setCurrentPresetIdx] = useState<number>();
-  const [savedPresets, setPresets] = useLocalStorage<Preset[]>('presets', null);
+  const [savedPresets, setPresets, arePresetsStored] = useLocalStorage<Preset[]>('presets', null);
   const presets = savedPresets ?? [DEFAULT_PRESET];
   const [showQRScanner, setShowQRScanner] = useState(false);
   const [showQRCode, setShowQRCode] = useState(false);
@@ -127,6 +130,11 @@ export function Page() {
             {t('title')}
           </Heading>
           <Text>{t('description')}</Text>
+          {!(areColorsStored && arePresetsStored) && (
+            <Text role="status" fontWeight="bold">
+              {t('not_stored')}
+            </Text>
+          )}
 
           <HStack justifyContent="center" alignItems="flex-end" width="100%" flexWrap="wrap">
             <Select.Root
@@ -134,7 +142,7 @@ export function Page() {
               positioning={{ sameWidth: true }}
               value={currentPresetIdx !== undefined ? [currentPresetIdx.toString()] : []}
               onValueChange={({ value }) => {
-                setCurrentPresetIdx(Number(value[0]));
+                setCurrentPresetIdx(value.length ? Number(value[0]) : undefined);
               }}
               collection={presetItems}
             >

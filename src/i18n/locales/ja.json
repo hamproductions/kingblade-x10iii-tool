@@ -30,6 +30,7 @@
     "title": "編集",
     "description": "色を編集する"
   },
+  "not_stored": "ブラウザに保存できませんでした。変更はこのページを閉じると消えます。",
   "not_implemented": "未実装",
   "create_preset_dialog": {
     "title": "リストを作る",

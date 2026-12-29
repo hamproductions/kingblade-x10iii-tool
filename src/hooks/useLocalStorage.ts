@@ -37,17 +37,28 @@ export class LocalStorage<T = unknown> {
 export const useLocalStorage = function <T>(
   key: string,
   initial: NullOrUndefinedAble<T> = undefined
-): [NullOrUndefinedAble<T>, Dispatch<SetStateAction<NullOrUndefinedAble<T>>>] {
+): [
+  data: NullOrUndefinedAble<T>,
+  setData: Dispatch<SetStateAction<NullOrUndefinedAble<T>>>,
+  isStored: boolean
+] {
   const storage = useRef(new LocalStorage<T>(key));
   const [data, setData] = useState<NullOrUndefinedAble<T>>(null);
+  const [isStored, setStored] = useState(true);
 
   const setNewData: Dispatch<SetStateAction<NullOrUndefinedAble<T>>> = (
     s: SetStateAction<NullOrUndefinedAble<T>>
   ) => {
     //@ts-expect-error force convert to function
     const newData = typeof s === 'function' ? s.call(s, data) : s;
-    storage.current.value = newData;
     setData(newData);
+    try {
+      storage.current.value = newData;
+      setStored(true);
+    } catch (error) {
+      console.warn(`Could not store ${key}`, error);
+      setStored(false);
+    }
   };
 
   const updateValue = (updateKey: string) => (storageEvent: StorageEvent) => {
@@ -67,5 +78,5 @@ export const useLocalStorage = function <T>(
     };
   }, [key]);
 
-  return [data, setNewData];
+  return [data, setNewData, isStored];
 };

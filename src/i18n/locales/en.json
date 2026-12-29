@@ -30,6 +30,7 @@
     "title": "Edit",
     "description": "Edit color"
   },
+  "not_stored": "Your browser could not store this. Your changes will be gone when you close this page.",
   "not_implemented": "Not Implemented",
   "create_preset_dialog": {
     "title": "Create Preset",
