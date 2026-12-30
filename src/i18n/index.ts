@@ -42,6 +42,10 @@ const detector = new LanguageDetector();
 /** Only a language the visitor picks is saved, because the other apps on this address read the same entry. */
 export const startLanguageDetection = () => {
   const saveLanguage = (language: string) => detector.cacheUserLanguage(language);
+  const markLanguage = (language: string) => {
+    document.documentElement.lang = language;
+  };
+  i18n.on('languageChanged', markLanguage);
   const detected = [detector.detect()].flat()[0]?.split('-')[0] ?? 'en';
   let isActive = true;
   void i18n.changeLanguage(detected in resources ? detected : 'en').then(() => {
@@ -50,6 +54,7 @@ export const startLanguageDetection = () => {
   return () => {
     isActive = false;
     i18n.off('languageChanged', saveLanguage);
+    i18n.off('languageChanged', markLanguage);
   };
 };
 

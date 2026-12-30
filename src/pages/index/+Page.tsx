@@ -1,8 +1,7 @@
 import { useTranslation } from 'react-i18next';
 
 import { clientOnly } from 'vike-react/clientOnly';
-import type { MouseEventHandler } from 'react';
-import { useState } from 'react';
+import { type MouseEventHandler, useState } from 'react';
 import {
   FaCamera,
   FaCheck,
@@ -15,7 +14,7 @@ import {
 } from 'react-icons/fa6';
 import { createListCollection } from '@ark-ui/react';
 
-import { Box, Center, Grid, HStack, Stack } from 'styled-system/jsx';
+import { Box, Center, Grid, HStack, Stack, VisuallyHidden, styled } from 'styled-system/jsx';
 import { Metadata } from '~/components/layout/Metadata';
 import { Heading } from '~/components/ui/heading';
 import { Text } from '~/components/ui/text';
@@ -148,7 +147,7 @@ export function Page() {
             >
               <Select.Label>{t('select_preset')}</Select.Label>
               <Select.Control>
-                <Select.Trigger>
+                <Select.Trigger _placeholderShown={{ color: 'fg.muted' }}>
                   <Select.ValueText placeholder={t('select_a_preset')} />
                   <FaChevronDown />
                 </Select.Trigger>
@@ -205,45 +204,74 @@ export function Page() {
 
           <Grid gridGap="2" gridTemplateColumns="repeat(auto-fit, minmax(100px, 1fr))" w="full">
             {colors?.map((c, idx) => {
-              const handleDelete: MouseEventHandler = (event) => {
+              const handleDelete: MouseEventHandler<HTMLButtonElement> = (event) => {
+                // The last tile takes its button with it, every other one shows the next color.
+                if (idx === colors.length - 1)
+                  event.currentTarget
+                    .closest('.group')
+                    ?.previousElementSibling?.querySelector<HTMLElement>('[data-delete]')
+                    ?.focus();
                 setColors((c) => c?.filter((_, currentIdx) => currentIdx !== idx));
-                event.stopPropagation();
               };
               return (
-                <Stack
-                  className="group"
-                  onClick={() => setEditColorIndex(idx)}
-                  key={idx}
-                  position="relative"
-                  fontSize="sm"
-                >
-                  <HStack
-                    display={{ base: 'none', _groupHover: 'block' }}
-                    position="absolute"
-                    top="0"
-                    right="0"
-                    justifyContent="flex-end"
-                  >
-                    <IconButton variant="ghost" onClick={handleDelete}>
-                      <FaXmark />
-                    </IconButton>
-                  </HStack>
-                  <Box
-                    style={{ backgroundColor: colorsToHex(c) }}
-                    aspectRatio="1"
-                    border="1px solid"
-                    borderColor="border.default"
+                <Box className="group" key={idx} position="relative" fontSize="sm">
+                  <styled.button
+                    type="button"
+                    onClick={() => setEditColorIndex(idx)}
+                    display="flex"
+                    gap="2"
+                    flexDirection="column"
                     rounded="md"
-                  />
-                  <Text textWrap="nowrap">
-                    {idx + 1}. {c}
-                  </Text>
-                </Stack>
+                    w="full"
+                    textAlign="start"
+                    cursor="pointer"
+                    _focusVisible={{
+                      outline: '2px solid',
+                      outlineColor: 'fg.default',
+                      outlineOffset: '2px'
+                    }}
+                  >
+                    <Box
+                      style={{ backgroundColor: colorsToHex(c) }}
+                      aspectRatio="1"
+                      border="1px solid"
+                      borderColor="border.default"
+                      rounded="md"
+                      w="full"
+                    />
+                    <Text textWrap="nowrap">
+                      <VisuallyHidden>{t('edit_color.description')} </VisuallyHidden>
+                      {idx + 1}. {c}
+                    </Text>
+                  </styled.button>
+                  <IconButton
+                    data-delete
+                    aria-label={t('delete_color', { number: idx + 1 })}
+                    variant="outline"
+                    size="xs"
+                    onClick={handleDelete}
+                    position="absolute"
+                    top="1"
+                    right="1"
+                    bg="bg.default"
+                    css={{
+                      // Only what can be seen can be pressed: a tap there would delete the color.
+                      opacity: '0',
+                      pointerEvents: 'none',
+                      _groupFocusWithin: { opacity: '1', pointerEvents: 'auto' },
+                      _groupHover: { opacity: '1', pointerEvents: 'auto' },
+                      '@media (hover: none)': { opacity: '1', pointerEvents: 'auto' }
+                    }}
+                  >
+                    <FaXmark />
+                  </IconButton>
+                </Box>
               );
             })}
             <Center>
               <Button
                 onClick={() => setColors((c) => [...(c ?? []), '0000000000'])}
+                aria-label={t('add_color')}
                 aspectRatio="1"
               >
                 <FaPlus />

@@ -51,12 +51,16 @@ export function EditColorDialog(
       <Dialog.Root {...props}>
         <Dialog.Backdrop />
         <Dialog.Positioner>
-          <Dialog.Content>
+          <Dialog.Content w="sm" minW="0" maxW="calc(100vw - 2rem)" my="auto">
             <Stack gap="8" p="6">
               <Stack gap="1">
                 <Dialog.Title>{t(`edit_color.title`)}</Dialog.Title>
                 <Dialog.Description>{t(`edit_color.description`)}</Dialog.Description>
-                <Input value={tmpColor} onChange={(e) => setTmpColor(e.target.value)} />
+                <Input
+                  aria-label={t('edit_color.code')}
+                  value={tmpColor}
+                  onChange={(e) => setTmpColor(e.target.value)}
+                />
                 <Box
                   style={{ backgroundColor: colorsToHex(tmpColor) }}
                   aspectRatio="1"
@@ -70,6 +74,7 @@ export function EditColorDialog(
                       {t('red')}: {r}
                     </FormLabel>
                     <Slider
+                      label={t('red')}
                       value={[r]}
                       min={0}
                       step={1}
@@ -92,6 +97,7 @@ export function EditColorDialog(
                       {t('green')}: {g}
                     </FormLabel>
                     <Slider
+                      label={t('green')}
                       value={[g]}
                       min={0}
                       max={255}
@@ -116,6 +122,7 @@ export function EditColorDialog(
                       {t('blue')}: {b}
                     </FormLabel>
                     <Slider
+                      label={t('blue')}
                       value={[b]}
                       min={0}
                       step={1}
@@ -140,6 +147,7 @@ export function EditColorDialog(
                       {t('white')}: {w}
                     </FormLabel>
                     <Slider
+                      label={t('white')}
                       value={[w]}
                       min={0}
                       step={1}
@@ -164,7 +172,7 @@ export function EditColorDialog(
               <audio ref={playerRef}>
                 <track kind="captions" />
               </audio>
-              <HStack>
+              <HStack flexWrap="wrap">
                 <Button
                   onClick={() => {
                     void playAudio();
@@ -183,17 +191,17 @@ export function EditColorDialog(
               </HStack>
               <HStack gap="3" width="full" direction="row">
                 <Dialog.CloseTrigger asChild>
-                  <Button variant="outline" width="full">
+                  <Button variant="outline" flex="1" minW="0">
                     {t('dialog.close')}
                   </Button>
                 </Dialog.CloseTrigger>
-                <Button onClick={handleSave} width="full">
+                <Button onClick={handleSave} flex="1" minW="0">
                   {t('edit_color.save')}
                 </Button>
               </HStack>
             </Stack>
             <Dialog.CloseTrigger asChild position="absolute" top="2" right="2">
-              <IconButton aria-label="Close Dialog" variant="ghost" size="sm">
+              <IconButton aria-label={t('dialog.close_dialog')} variant="ghost" size="sm">
                 <FaXmark />
               </IconButton>
             </Dialog.CloseTrigger>

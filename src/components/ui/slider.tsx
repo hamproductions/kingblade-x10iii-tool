@@ -4,6 +4,8 @@ import * as StyledSlider from './styled/slider';
 
 export interface SliderProps extends StyledSlider.RootProps {
   children?: ReactNode;
+  /** What the thumb is called for a screen reader, when the text beside the slider is not its label. */
+  label?: string;
   marks?: {
     value: number;
     label?: ReactNode;
@@ -11,10 +13,11 @@ export interface SliderProps extends StyledSlider.RootProps {
 }
 
 export const Slider = forwardRef<HTMLDivElement, SliderProps>((props, ref) => {
-  const { children, marks, ...rootProps } = props;
+  const { children, marks, label, ...rootProps } = props;
+  const thumbNames = label ? [label] : undefined;
 
   return (
-    <StyledSlider.Root ref={ref} {...rootProps}>
+    <StyledSlider.Root ref={ref} aria-label={thumbNames} {...rootProps}>
       <StyledSlider.Context>
         {(api) => (
           <>
@@ -24,7 +27,15 @@ export const Slider = forwardRef<HTMLDivElement, SliderProps>((props, ref) => {
                 <StyledSlider.Range />
               </StyledSlider.Track>
               {api.value.map((_, index) => (
-                <StyledSlider.Thumb key={index} index={index}>
+                <StyledSlider.Thumb
+                  key={index}
+                  index={index}
+                  _focusVisible={{
+                    outline: '2px solid',
+                    outlineColor: 'fg.default',
+                    outlineOffset: '2px'
+                  }}
+                >
                   <StyledSlider.HiddenInput />
                 </StyledSlider.Thumb>
               ))}

@@ -11,7 +11,7 @@ export function Footer() {
       <Wrap justifyContent="center" w="full">
         <Text>
           {t('footer.created_by')}{' '}
-          <Link href="https://ham-san.net/namecard" target="_blank">
+          <Link lang="ja" href="https://ham-san.net/namecard" target="_blank">
             ハムP
           </Link>
         </Text>{' '}

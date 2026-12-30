@@ -10,20 +10,23 @@ const getStatus = () => account.sync.getStatus();
 const isConnectedNow = () => account.isConnected();
 const isConnectedOnServer = () => false;
 
+/** With large text the words are wider than a phone. */
+const WRAPS = { maxW: 'full', h: 'auto', minH: '10', py: '1.5', whiteSpace: 'normal' } as const;
+
 export function AccountButton() {
   const { t, i18n } = useTranslation();
   const status = useSyncExternalStore(subscribe, getStatus, getStatus);
   const isConnected = useSyncExternalStore(subscribe, isConnectedNow, isConnectedOnServer);
   if (!isConnected) {
     return (
-      <Button variant="subtle" onClick={() => void account.connect()}>
+      <Button {...WRAPS} variant="subtle" onClick={() => void account.connect()}>
         <FaArrowsRotate />
         {t('sync_account')}
       </Button>
     );
   }
   return (
-    <Button asChild variant="subtle">
+    <Button {...WRAPS} asChild variant="subtle">
       <a href={ACCOUNT_URL}>
         <FaArrowsRotate />
         {describeSync(status, undefined, i18n.language)}

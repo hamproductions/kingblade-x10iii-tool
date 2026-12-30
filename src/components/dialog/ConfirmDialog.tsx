@@ -31,7 +31,7 @@ const createConfirmDialog = (key: 'reset_default') => {
               </Stack>
             </Stack>
             <Dialog.CloseTrigger asChild position="absolute" top="2" right="2">
-              <IconButton aria-label="Close Dialog" variant="ghost" size="sm">
+              <IconButton aria-label={t('dialog.close_dialog')} variant="ghost" size="sm">
                 <FaXmark />
               </IconButton>
             </Dialog.CloseTrigger>

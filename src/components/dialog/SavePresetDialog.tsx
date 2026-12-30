@@ -30,7 +30,11 @@ export function CreatePresetDialog(
               <Stack gap="1">
                 <Dialog.Title>{t(`create_preset_dialog.title`)}</Dialog.Title>
                 <Dialog.Description>{t(`create_preset_dialog.description`)}</Dialog.Description>
-                <Input value={name} onChange={(e) => setName(e.target.value)} />
+                <Input
+                  aria-label={t('create_preset_dialog.name')}
+                  value={name}
+                  onChange={(e) => setName(e.target.value)}
+                />
               </Stack>
               <HStack gap="3" width="full" direction="row">
                 <Dialog.CloseTrigger asChild>
@@ -44,7 +48,7 @@ export function CreatePresetDialog(
               </HStack>
             </Stack>
             <Dialog.CloseTrigger asChild position="absolute" top="2" right="2">
-              <IconButton aria-label="Close Dialog" variant="ghost" size="sm">
+              <IconButton aria-label={t('dialog.close_dialog')} variant="ghost" size="sm">
                 <FaXmark />
               </IconButton>
             </Dialog.CloseTrigger>

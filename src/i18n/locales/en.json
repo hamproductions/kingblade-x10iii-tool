@@ -7,7 +7,8 @@
   "color_settings": "Color Settings",
   "site_name": "Kingbalde x10iii Tool",
   "dialog": {
-    "close": "Close"
+    "close": "Close",
+    "close_dialog": "Close Dialog"
   },
   "footer": {
     "created_by": "Created by",
@@ -28,13 +29,18 @@
   "edit_color": {
     "save": "Save",
     "title": "Edit",
-    "description": "Edit color"
+    "description": "Edit color",
+    "code": "Color code"
   },
+  "delete_color": "Delete color {{number}}",
+  "add_color": "Add color",
+  "toggle_color_mode": "Toggle Color Mode",
   "not_stored": "Your browser could not store this. Your changes will be gone when you close this page.",
   "not_implemented": "Not Implemented",
   "create_preset_dialog": {
     "title": "Create Preset",
     "description": "Choose a present name.",
+    "name": "Preset name",
     "save": "Save"
   },
   "create_preset": "Create Preset",

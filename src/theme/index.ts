@@ -84,5 +84,14 @@ export const theme: PartialTheme = {
     }
   },
   keyframes: {},
-  recipes: {}
+  recipes: {
+    button: {
+      variants: {
+        variant: {
+          // White text needs 4.5:1. The pink of the palette gives 4.1.
+          solid: { background: '#c2298a', _hover: { background: '#ad1f7a' } }
+        }
+      }
+    }
+  }
 };

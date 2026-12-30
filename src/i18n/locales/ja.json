@@ -7,7 +7,8 @@
   "color_settings": "色の設定",
   "site_name": "Kingbalde x10iiiツール",
   "dialog": {
-    "close": "閉じる"
+    "close": "閉じる",
+    "close_dialog": "ダイアログを閉じる"
   },
   "footer": {
     "created_by": "作者",
@@ -28,13 +29,18 @@
   "edit_color": {
     "save": "保存",
     "title": "編集",
-    "description": "色を編集する"
+    "description": "色を編集する",
+    "code": "カラーコード"
   },
+  "delete_color": "色{{number}}を削除する",
+  "add_color": "色を追加する",
+  "toggle_color_mode": "明るさを切り替える",
   "not_stored": "ブラウザに保存できませんでした。変更はこのページを閉じると消えます。",
   "not_implemented": "未実装",
   "create_preset_dialog": {
     "title": "リストを作る",
     "description": "リスト名を入力してください",
+    "name": "リスト名",
     "save": "保存"
   },
   "create_preset": "リストを作成",

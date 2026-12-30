@@ -26,7 +26,7 @@ export function AudioCodePlayer(props: { colors: string[] }) {
       <audio ref={playerRef}>
         <track kind="captions" />
       </audio>
-      <HStack>
+      <HStack justifyContent="center" flexWrap="wrap">
         <Button
           onClick={() => {
             void playAudio();

@@ -13,7 +13,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
             <LanguageToggle />
             <ColorModeToggle />
           </HStack>
-          {children}
+          <main>{children}</main>
         </Stack>
       </Container>
       <Footer />
