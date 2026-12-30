@@ -97,6 +97,8 @@ export function Page() {
   const handleDeletePreset = () => {
     if (currentPresetIdx === undefined) return;
 
+    // The button is off without a preset and would drop the focus.
+    document.querySelector<HTMLElement>('[data-scope="select"][data-part="trigger"]')?.focus();
     setPresets(presets.filter((_, idx) => idx !== currentPresetIdx));
     setCurrentPresetIdx(undefined);
   };
@@ -206,11 +208,12 @@ export function Page() {
             {colors?.map((c, idx) => {
               const handleDelete: MouseEventHandler<HTMLButtonElement> = (event) => {
                 // The last tile takes its button with it, every other one shows the next color.
-                if (idx === colors.length - 1)
-                  event.currentTarget
-                    .closest('.group')
-                    ?.previousElementSibling?.querySelector<HTMLElement>('[data-delete]')
-                    ?.focus();
+                const tile = event.currentTarget.closest('.group');
+                const heir =
+                  colors.length === 1
+                    ? tile?.nextElementSibling?.querySelector<HTMLElement>('button')
+                    : tile?.previousElementSibling?.querySelector<HTMLElement>('[data-delete]');
+                if (idx === colors.length - 1) heir?.focus();
                 setColors((c) => c?.filter((_, currentIdx) => currentIdx !== idx));
               };
               return (
