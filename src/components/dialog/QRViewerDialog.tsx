@@ -1,5 +1,5 @@
 import type { DialogRootProps } from '@ark-ui/react';
-import { t } from 'i18next';
+import { useTranslation } from 'react-i18next';
 import { FaXmark } from 'react-icons/fa6';
 import { Dialog } from '../ui/dialog';
 import { Button } from '../ui/button';
@@ -9,6 +9,8 @@ import { Stack } from 'styled-system/jsx';
 
 export function QRViewerDialog(props: DialogRootProps & { value: string }) {
   const { value, ...rest } = props;
+  const { t } = useTranslation();
+
   return (
     <Dialog.Root {...rest}>
       <Dialog.Backdrop />

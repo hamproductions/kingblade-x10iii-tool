@@ -1,6 +1,6 @@
 import type { DialogRootProps } from '@ark-ui/react';
 import { Scanner } from '@yudiel/react-qr-scanner';
-import { t } from 'i18next';
+import { useTranslation } from 'react-i18next';
 import { FaXmark } from 'react-icons/fa6';
 import { Button } from '../ui/button';
 import { Dialog } from '../ui/dialog';
@@ -11,6 +11,8 @@ import { css } from 'styled-system/css';
 export function QRScannerDialog(
   props: DialogRootProps & { onQrCodeScanned: (data: string) => void }
 ) {
+  const { t } = useTranslation();
+
   return (
     <Dialog.Root {...props}>
       <Dialog.Backdrop />

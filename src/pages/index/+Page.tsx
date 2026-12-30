@@ -14,7 +14,7 @@ import {
 } from 'react-icons/fa6';
 import { createListCollection } from '@ark-ui/react';
 
-import { Box, Center, Grid, HStack, Stack, VisuallyHidden, styled } from 'styled-system/jsx';
+import { Box, Center, Grid, HStack, Stack, styled } from 'styled-system/jsx';
 import { Metadata } from '~/components/layout/Metadata';
 import { Heading } from '~/components/ui/heading';
 import { Text } from '~/components/ui/text';
@@ -204,7 +204,11 @@ export function Page() {
             {t('color_settings')}
           </Heading>
 
-          <Grid gridGap="2" gridTemplateColumns="repeat(auto-fit, minmax(100px, 1fr))" w="full">
+          <Grid
+            gridGap="2"
+            gridTemplateColumns="repeat(auto-fit, minmax(min(6.25rem, 100%), 1fr))"
+            w="full"
+          >
             {colors?.map((c, idx) => {
               const handleDelete: MouseEventHandler<HTMLButtonElement> = (event) => {
                 // The last tile takes its button with it, every other one shows the next color.
@@ -243,7 +247,7 @@ export function Page() {
                       w="full"
                     />
                     <Text textWrap="nowrap">
-                      <VisuallyHidden>{t('edit_color.description')} </VisuallyHidden>
+                      <styled.span srOnly>{t('edit_color.description')} </styled.span>
                       {idx + 1}. {c}
                     </Text>
                   </styled.button>

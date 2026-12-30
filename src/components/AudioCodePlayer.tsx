@@ -31,6 +31,10 @@ export function AudioCodePlayer(props: { colors: string[] }) {
           onClick={() => {
             void playAudio();
           }}
+          maxW="full"
+          h="auto"
+          minH="10"
+          whiteSpace="normal"
         >
           {t('install_to_kingblade')}
         </Button>
